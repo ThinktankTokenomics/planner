@@ -49,9 +49,14 @@ function importPractice(v){
   v.notes.attempt33='27 Dec · 9 min · No hints. Redo once before marking Confident.'
   v.ticks.practiceImport3=true
  }
+ if(!v.ticks.practiceImport4){
+  v.q[35]={mode:'solo',step:0,next:'2026-12-30'}
+  v.notes.attempt35='28 Dec · 20 min · No hints today. Hint seen on 27 Dec.'
+  v.ticks.practiceImport4=true
+ }
  return v
 }
-if(saveOK&&!state.ticks.practiceImport3){
+if(saveOK&&!state.ticks.practiceImport4){
  importPractice(state)
  try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
 }
@@ -219,7 +224,7 @@ function stats(){
 }
 function row(q){
  let s=state.q[q.id]||{},v=s.mode||'open',tag=q.lc?'LC '+q.lc:[113,278].includes(q.id)?'GFG':'Striver',txt=v==='done'?'Confident':v==='hint'?'Needs a redo':v==='solo'?'Solo · '+s.step+'/'+reviewLimit(q)+' reviews':'';
- return '<div class="qrow"><div class="qname">'+link(q.url,q.name)+'<div class="muted"><span class="tag '+q.tier+'">'+(q.order?'#'+q.order:q.tier)+'</span>'+tag+(q.id===33?' · '+clean(state.notes.attempt33):'')+(q.added?' · Added drill':'')+(q.pg?' · sheet p. '+q.pg:'')+(q.wk&&tab!==0?' · W'+pad(q.wk):'')+(q.alt?' · <small>'+link(q.alt,'Other link')+'</small>':'')+'</div>'+(s.next?'<span class="tag '+(due(q)?'due':'yes')+'">'+txt+' · '+(due(q)?'due ':'next ')+shortDate(s.next)+'</span>':'')+'</div><select aria-label="Progress on '+clean(q.name)+'" data-q="'+q.id+'">'+opt('open','To do',v)+opt('prior','Skipped',v)+opt('hint','Used a hint',v)+opt('solo','Solved solo',v)+opt('done','Confident',v)+'</select>'+(due(q)?'<button data-pass="'+q.id+'" class="primary smallbtn">Passed redo</button><button data-fail="'+q.id+'" class="smallbtn">Retry tomorrow</button>':'')+(q.help?'<details class="help"><summary>Practice note</summary>'+clean(q.help)+'</details>':'')+'</div>'
+ return '<div class="qrow"><div class="qname">'+link(q.url,q.name)+'<div class="muted"><span class="tag '+q.tier+'">'+(q.order?'#'+q.order:q.tier)+'</span>'+tag+([33,35].includes(q.id)?' · '+clean(state.notes['attempt'+q.id]):'')+(q.added?' · Added drill':'')+(q.pg?' · sheet p. '+q.pg:'')+(q.wk&&tab!==0?' · W'+pad(q.wk):'')+(q.alt?' · <small>'+link(q.alt,'Other link')+'</small>':'')+'</div>'+(s.next?'<span class="tag '+(due(q)?'due':'yes')+'">'+txt+' · '+(due(q)?'due ':'next ')+shortDate(s.next)+'</span>':'')+'</div><select aria-label="Progress on '+clean(q.name)+'" data-q="'+q.id+'">'+opt('open','To do',v)+opt('prior','Skipped',v)+opt('hint','Used a hint',v)+opt('solo','Solved solo',v)+opt('done','Confident',v)+'</select>'+(due(q)?'<button data-pass="'+q.id+'" class="primary smallbtn">Passed redo</button><button data-fail="'+q.id+'" class="smallbtn">Retry tomorrow</button>':'')+(q.help?'<details class="help"><summary>Practice note</summary>'+clean(q.help)+'</details>':'')+'</div>'
 }
 function changeQ(id,v){
  if(v==='open')delete state.q[id];else state.q[id]={mode:v,step:v==='done'?reviewLimit(qs[id-1]):0,next:['prior','done'].includes(v)?'':add(today(),v==='hint'?1:2)};
